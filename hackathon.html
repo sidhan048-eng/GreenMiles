@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+<title>GreenMiles — Connect. Load. Move.</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+<style>
+  /* Styles remain unchanged - keeping your excellent UI */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --green: #1D9E75;
+    --green-light: #E1F5EE;
+    --green-dark: #0F6E56;
+    --green-mid: #9FE1CB;
+    --blue-light: #E6F1FB;
+    --blue: #185FA5;
+    --amber-light: #FAEEDA;
+    --amber: #854F0B;
+    --red: #E24B4A;
+    --bg: #F5F4F0;
+    --surface: #FFFFFF;
+    --surface2: #F0EFE9;
+    --border: rgba(0,0,0,0.10);
+    --border-strong: rgba(0,0,0,0.18);
+    --text: #1A1A18;
+    --text2: #5F5E5A;
+    --text3: #9A9890;
+    --radius: 14px;
+    --radius-sm: 8px;
+    --shadow: 0 2px 12px rgba(0,0,0,0.07);
+    --shadow-lg: 0 8px 32px rgba(0,0,0,0.10);
+  }
+  html, body {
+    background: var(--bg);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 16px;
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 24px 12px;
+  }
+  .phone {
+    width: 100%;
+    max-width: 390px;
+    min-height: 780px;
+    background: var(--surface);
+    border-radius: 36px;
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow-lg);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+  }
+  .statusbar {
+    background: var(--surface);
+    padding: 12px 22px 8px;
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--text2);
+    letter-spacing: 0.02em;
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+  .screen { display: none; flex-direction: column; flex: 1; overflow-y: auto; }
+  .screen.active { display: flex; }
+  .topbar {
+    background: var(--surface);
+    padding: 16px 20px 14px;
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+  .topbar h2 { font-family: 'Syne', sans-serif; font-size: 18px; font-weight: 700; color: var(--text); }
+  .topbar p { font-size: 12px; color: var(--text2); margin-top: 3px; }
+  .content { padding: 16px; flex: 1; display: flex; flex-direction: column; gap: 12px; }
+  .card {
+    background: var(--surface);
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    padding: 16px;
+    box-shadow: var(--shadow);
+  }
+  .card-inner { display: flex; flex-direction: column; gap: 10px; }
+  .badge {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 500;
+    padding: 3px 10px;
+    border-radius: 100px;
+  }
+  .badge-green { background: var(--green-light); color: var(--green-dark); }
+  .badge-amber { background: var(--amber-light); color: var(--amber); }
+  .badge-blue  { background: var(--blue-light);  color: var(--blue); }
+  .row { display: flex; justify-content: space-between; align-items: center; }
+  .lbl { font-size: 12px; color: var(--text2); }
+  .val { font-size: 13px; font-weight: 500; color: var(--text); }
+  .route { display: flex; flex-direction: column; gap: 0; margin: 6px 0; }
+  .route-stop { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 500; color: var(--text); }
+  .dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+  .dot-g { background: var(--green); }
+  .dot-r { background: var(--red); }
+  .route-line-v { width: 1px; height: 14px; background: var(--border-strong); margin-left: 4px; }
+  .btn {
+    width: 100%;
+    padding: 13px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text);
+    cursor: pointer;
+    transition: background 0.15s, transform 0.1s;
+  }
+  .btn:hover { background: var(--surface2); }
+  .btn:active { transform: scale(0.98); }
+  .btn-primary { background: var(--green); border-color: var(--green); color: #fff; }
+  .btn-primary:hover { background: var(--green-dark); }
+  .btn-sm { padding: 9px 12px; font-size: 13px; width: auto; flex: 1; }
+  .btn-row { display: flex; gap: 8px; margin-top: 6px; }
+  .input-group { display: flex; flex-direction: column; gap: 5px; }
+  .input-group label { font-size: 12px; color: var(--text2); font-weight: 500; letter-spacing: 0.01em; }
+  .input-group input,
+  .input-group select {
+    width: 100%;
+    padding: 11px 13px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-strong);
+    background: var(--surface2);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .input-group input:focus,
+  .input-group select:focus { border-color: var(--green); background: var(--surface); }
+  .section-lbl {
+    font-size: 10px;
+    font-weight: 500;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+  .avatar {
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    background: var(--green-light);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 700;
+    color: var(--green-dark);
+    flex-shrink: 0;
+  }
+  .avatar-blue { background: var(--blue-light); color: var(--blue); }
+  .eco-bar {
+    background: var(--green-light);
+    border-radius: var(--radius-sm);
+    padding: 11px 14px;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    border: 1px solid var(--green-mid);
+  }
+  .eco-bar .eco-icon { font-size: 15px; flex-shrink: 0; margin-top: 1px; }
+  .eco-bar span { font-size: 12px; color: var(--green-dark); line-height: 1.5; }
+  .stat-row { display: flex; gap: 10px; }
+  .stat-box {
+    flex: 1;
+    background: var(--surface2);
+    border-radius: var(--radius-sm);
+    padding: 12px;
+    text-align: center;
+    border: 1px solid var(--border);
+  }
+  .stat-box .num { font-family: 'Syne', sans-serif; font-size: 22px; font-weight: 700; color: var(--text); }
+  .stat-box .lbl { font-size: 11px; color: var(--text2); margin-top: 3px; }
+  .tab-bar {
+    display: flex;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+  .tab {
+    flex: 1; padding: 10px 0 13px;
+    text-align: center;
+    cursor: pointer;
+    border: none; background: transparent;
+    font-family: 'DM Sans', sans-serif;
+    transition: background 0.12s;
+  }
+  .tab:hover { background: var(--surface2); }
+  .tab .t-icon { font-size: 17px; display: block; }
+  .tab .t-label { font-size: 10px; font-weight: 500; color: var(--text3); margin-top: 3px; display: block; }
+  .tab.active .t-label { color: var(--green); }
+  .welcome-wrap {
+    padding: 28px 20px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    flex: 1;
+  }
+  .app-logo {
+    width: 56px; height: 56px;
+    background: var(--green);
+    border-radius: 16px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 28px;
+  }
+  .welcome-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1.25;
+  }
+  .welcome-sub {
+    font-size: 14px;
+    color: var(--text2);
+    line-height: 1.65;
+    margin-top: -10px;
+  }
+  .role-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    transition: border-color 0.15s, box-shadow 0.15s, transform 0.1s;
+    box-shadow: var(--shadow);
+  }
+  .role-card:hover { border-color: var(--green); box-shadow: 0 4px 20px rgba(29,158,117,0.12); }
+  .role-card:active { transform: scale(0.98); }
+  .role-icon {
+    width: 48px; height: 48px;
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px;
+    flex-shrink: 0;
+  }
+  .ri-green { background: var(--green-light); }
+  .ri-blue  { background: var(--blue-light); }
+  .role-card h3 { font-family: 'Syne', sans-serif; font-size: 15px; font-weight: 700; color: var(--text); }
+  .role-card p  { font-size: 12px; color: var(--text2); margin-top: 3px; line-height: 1.4; }
+  .chevron { margin-left: auto; font-size: 18px; color: var(--text3); flex-shrink: 0; }
+  .confirmed-wrap {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 32px 22px;
+    gap: 18px;
+    text-align: center;
+  }
+  .check-circle {
+    width: 72px; height: 72px;
+    background: var(--green-light);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 34px;
+    border: 2px solid var(--green-mid);
+    animation: pop 0.35s ease;
+  }
+  @keyframes pop {
+    0%   { transform: scale(0.5); opacity: 0; }
+    70%  { transform: scale(1.08); }
+    100% { transform: scale(1); opacity: 1; }
+  }
+  .confirmed-wrap h2 { font-family: 'Syne', sans-serif; font-size: 22px; font-weight: 700; color: var(--text); }
+  .confirmed-wrap p { font-size: 14px; color: var(--text2); line-height: 1.65; max-width: 280px; }
+  .profile-row { display: flex; align-items: center; gap: 10px; }
+  .profile-info h4 { font-size: 14px; font-weight: 500; color: var(--text); }
+  .profile-info p  { font-size: 11px; color: var(--text2); margin-top: 2px; }
+  .divider { height: 1px; background: var(--border); margin: 4px 0; }
+</style>
+</head>
+<body>
+
+<div class="phone">
+  <div class="statusbar">
+    <span>9:41</span>
+    <span>GreenMiles · Kerala</span>
+    <span>▲▲▲ 100%</span>
+  </div>
+
+  <div class="screen active" id="screen-welcome">
+    <div class="welcome-wrap">
+      <div class="app-logo">🚛</div>
+      <div>
+        <h1 class="welcome-title">Empty truck?<br>Load to earn.<br>Need a truck? Find one.</h1>
+      </div>
+      <p class="welcome-sub">GreenMiles connects local businesses with truck drivers returning empty — saving money, time, and fuel across Kerala.</p>
+
+      <p class="section-lbl" style="margin-bottom:-8px;">I am a...</p>
+
+      <div class="role-card" onclick="goTo('screen-driver')">
+        <div class="role-icon ri-green">🚛</div>
+        <div>
+          <h3>Truck driver</h3>
+          <p>Post my return route and find loads</p>
+        </div>
+        <div class="chevron">›</div>
+      </div>
+
+      <div class="role-card" onclick="goTo('screen-business')">
+        <div class="role-icon ri-blue">🏪</div>
+        <div>
+          <h3>Business owner</h3>
+          <p>Find available trucks near my route</p>
+        </div>
+        <div class="chevron">›</div>
+      </div>
+
+      <div class="eco-bar">
+        <span class="eco-icon">🌱</span>
+        <span>Every matched trip reduces empty truck emissions. Good for Kerala, good for the planet.</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="screen" id="screen-driver">
+    <div class="topbar">
+      <h2>Post your return route</h2>
+      <p>Let businesses know your truck is available</p>
+    </div>
+    <div class="content">
+      <div class="card">
+        <div class="card-inner">
+          <div class="input-group"><label>Starting from</label><input type="text" value="Kochi" placeholder="e.g. Kochi" /></div>
+          <div class="input-group"><label>Returning to</label><input type="text" value="Thrissur" placeholder="e.g. Thrissur" /></div>
+          <div class="input-group"><label>Departure date &amp; time</label><input type="text" value="Today, 3:00 PM" /></div>
+          <div class="input-group">
+            <label>Truck capacity</label>
+            <select>
+              <option>5 tons</option>
+              <option selected>10 tons</option>
+              <option>15 tons</option>
+              <option>20 tons</option>
+            </select>
+          </div>
+          <div class="input-group">
+            <label>Cargo type accepted</label>
+            <select>
+              <option selected>Any cargo</option>
+              <option>Dry goods</option>
+              <option>Refrigerated</option>
+              <option>Construction materials</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <button class="btn btn-primary" onclick="goTo('screen-driver-requests')">Post my route</button>
+      <button class="btn" onclick="goTo('screen-welcome')">← Back</button>
+    </div>
+    <div class="tab-bar">
+      <button class="tab active"><span class="t-icon">📋</span><span class="t-label">Post route</span></button>
+      <button class="tab" onclick="goTo('screen-driver-requests')"><span class="t-icon">💬</span><span class="t-label">Requests</span></button>
+      <button class="tab"><span class="t-icon">👤</span><span class="t-label">Profile</span></button>
+    </div>
+  </div>
+
+  <div class="screen" id="screen-driver-requests">
+    <div class="topbar">
+      <h2>Load requests</h2>
+      <p>Businesses who matched your route</p>
+    </div>
+    <div class="content">
+      <div class="eco-bar">
+        <span class="eco-icon">🌱</span>
+        <span>Your route is live — 2 businesses matched!</span>
+      </div>
+      <p class="section-lbl">Incoming requests</p>
+      <div class="card card-inner">
+        <div class="row">
+          <div class="profile-row">
+            <div class="avatar">RJ</div>
+            <div class="profile-info">
+              <h4>Rajan Textiles</h4>
+              <p>⭐ 4.7 · 23 shipments</p>
+            </div>
+          </div>
+          <span class="badge badge-green">New</span>
+        </div>
+        <div class="divider"></div>
+        <div class="route">
+          <div class="route-stop"><div class="dot dot-g"></div>Kochi</div>
+          <div class="route-line-v"></div>
+          <div class="route-stop"><div class="dot dot-r"></div>Thrissur</div>
+        </div>
+        <div class="row"><span class="lbl">Cargo</span><span class="val">Fabric rolls — 3 tons</span></div>
+        <div class="row"><span class="lbl">Offered rate</span><span class="val" style="color:var(--green-dark);">₹4,500</span></div>
+        <div class="btn-row">
+          <button class="btn btn-primary btn-sm" onclick="goTo('screen-confirmed')">Accept</button>
+          <button class="btn btn-sm">Decline</button>
+        </div>
+      </div>
+      <div class="card card-inner">
+        <div class="row">
+          <div class="profile-row">
+            <div class="avatar">SH</div>
+            <div class="profile-info">
+              <h4>Suresh Hardware</h4>
+              <p>⭐ 4.5 · 11 shipments</p>
+            </div>
+          </div>
+          <span class="badge badge-amber">Pending</span>
+        </div>
+        <div class="divider"></div>
+        <div class="route">
+          <div class="route-stop"><div class="dot dot-g"></div>Kochi</div>
+          <div class="route-line-v"></div>
+          <div class="route-stop"><div class="dot dot-r"></div>Palakkad</div>
+        </div>
+        <div class="row"><span class="lbl">Cargo</span><span class="val">Cement bags — 5 tons</span></div>
+        <div class="row"><span class="lbl">Offered rate</span><span class="val" style="color:var(--green-dark);">₹6,000</span></div>
+        <div class="btn-row">
+          <button class="btn btn-primary btn-sm" onclick="goTo('screen-confirmed')">Accept</button>
+          <button class="btn btn-sm">Decline</button>
+        </div>
+      </div>
+      <button class="btn" onclick="goTo('screen-driver')">← Edit my route</button>
+    </div>
+    <div class="tab-bar">
+      <button class="tab" onclick="goTo('screen-driver')"><span class="t-icon">📋</span><span class="t-label">Post route</span></button>
+      <button class="tab active"><span class="t-icon">💬</span><span class="t-label">Requests</span></button>
+      <button class="tab"><span class="t-icon">👤</span><span class="t-label">Profile</span></button>
+    </div>
+  </div>
+
+  <div class="screen" id="screen-business">
+    <div class="topbar">
+      <h2>Find available trucks</h2>
+      <p>Trucks returning empty on your route</p>
+    </div>
+    <div class="content">
+      <div class="card">
+        <div class="card-inner">
+          <div class="input-group"><label>Pickup location</label><input type="text" value="Kochi" placeholder="e.g. Kochi" /></div>
+          <div class="input-group"><label>Delivery destination</label><input type="text" value="Thrissur" placeholder="e.g. Thrissur" /></div>
+          <div class="input-group"><label>When do you need it?</label><input type="text" value="Today" /></div>
+          <div class="input-group">
+            <label>Cargo weight (approx.)</label>
+            <select>
+              <option>Under 2 tons</option>
+              <option selected>2–5 tons</option>
+              <option>5–10 tons</option>
+              <option>10+ tons</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <button class="btn btn-primary" onclick="goTo('screen-results')">Search trucks →</button>
+      <button class="btn" onclick="goTo('screen-welcome')">← Back</button>
+    </div>
+    <div class="tab-bar">
+      <button class="tab active"><span class="t-icon">🔍</span><span class="t-label">Search</span></button>
+      <button class="tab"><span class="t-icon">📦</span><span class="t-label">My bookings</span></button>
+      <button class="tab"><span class="t-icon">👤</span><span class="t-label">Profile</span></button>
+    </div>
+  </div>
+
+  <div class="screen" id="screen-results">
+    <div class="topbar">
+      <h2>Available trucks</h2>
+      <p>Kochi → Thrissur · Today</p>
+    </div>
+    <div class="content">
+      <p class="section-lbl">3 trucks found</p>
+      <div class="card card-inner">
+        <div class="row">
+          <div class="profile-row">
+            <div class="avatar">MK</div>
+            <div class="profile-info">
+              <h4>Manoj Kumar</h4>
+              <p>⭐ 4.8 · 142 trips</p>
+            </div>
+          </div>
+          <span class="badge badge-green">Available</span>
+        </div>
+        <div class="divider"></div>
+        <div class="row"><span class="lbl">Capacity</span><span class="val">10 tons · Any cargo</span></div>
+        <div class="row"><span class="lbl">Departing</span><span class="val">Today 3:00 PM</span></div>
+        <div class="row"><span class="lbl">Est. rate</span><span class="val" style="color:var(--green-dark);">₹4,000 – ₹5,000</span></div>
+        <button class="btn btn-primary" style="margin-top:6px;" onclick="goTo('screen-confirmed')">Request this truck</button>
+      </div>
+      <button class="btn" onclick="goTo('screen-business')">← Change search</button>
+    </div>
+    <div class="tab-bar">
+      <button class="tab active"><span class="t-icon">🔍</span><span class="t-label">Search</span></button>
+      <button class="tab"><span class="t-icon">📦</span><span class="t-label">My bookings</span></button>
+      <button class="tab"><span class="t-icon">👤</span><span class="t-label">Profile</span></button>
+    </div>
+  </div>
+
+  <div class="screen" id="screen-confirmed">
+    <div class="confirmed-wrap">
+      <div class="check-circle">✓</div>
+      <div>
+        <h2>Trip confirmed!</h2>
+        <p style="margin-top:8px;">Manoj Kumar will pick up your cargo from Kochi at 3:00 PM today and deliver to Thrissur.</p>
+      </div>
+      <div class="stat-row" style="width:100%;">
+        <div class="stat-box"><div class="num">₹4,500</div><div class="lbl">Agreed rate</div></div>
+        <div class="stat-box"><div class="num">12 kg</div><div class="lbl">CO₂ saved</div></div>
+      </div>
+      <div class="eco-bar" style="width:100%;text-align:left;">
+        <span class="eco-icon">🌱</span>
+        <span>You helped cut an empty truck trip. Thank you for choosing a greener route!</span>
+      </div>
+      <button class="btn btn-primary" style="width:100%;" onclick="goTo('screen-welcome')">Back to home</button>
+    </div>
+  </div>
+
+</div><script>
+  function goTo(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    document.querySelector('.phone').scrollTop = 0;
+  }
+</script>
+</body>
+</html>
